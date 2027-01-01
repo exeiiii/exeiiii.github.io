@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크몽 #989948 썸네일 시안·검수기 (1280×720 → 180px 판독 점검)</title>
+<meta name="description" content="숫자 비교형 유튜브 썸네일(1280×720) 시안을 만들고 3색 이내·WCAG 명도 대비·72px 여백·위계 분리·글자 수·180px 판독 체크리스트를 자동 점검합니다. PNG 다운로드, 모든 처리는 브라우저 안에서만(외부 전송 0건).">
+<style>
+:root{
+  --bg:#f2f5fa; --card:#ffffff; --ink:#16213a; --muted:#55607a; --line:#d7deec;
+  --brand:#1a56db; --brand-dark:#1241a8; --brand-soft:#e8effc;
+  --ok:#0d6b46; --ok-bg:#e7f6ee; --bad:#a1211a; --bad-bg:#fdecea;
+  --warn:#8a4b00; --warn-bg:#fff6e0; --warn-line:#e3a008;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6;word-break:keep-all}
+[hidden]{display:none !important}
+.page{max-width:1400px;margin:0 auto;padding:20px 16px 44px}
+.site-header{padding:6px 2px 14px}
+.eyebrow{margin:0;color:var(--brand-dark);font-weight:800;font-size:.85rem}
+h1{font-size:clamp(1.6rem,4.4vw,2.2rem);line-height:1.25;margin:6px 0 8px;letter-spacing:-.02em}
+h2{font-size:1.15rem;line-height:1.35;margin:0 0 10px}
+h3{font-size:1.05rem;line-height:1.4;margin:0 0 10px}
+.sub{color:var(--muted);margin:0;max-width:96ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){ .layout{grid-template-columns:1fr} }
+.field{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.9rem;margin-top:10px}
+.field:first-child{margin-top:0}
+.field input[type="text"],.field select,.field input[type="file"]{font:inherit;font-weight:500;padding:9px 11px;border:1px solid #a9b6cd;border-radius:10px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+.field input[type="text"]:focus-visible,.field select:focus-visible{outline:3px solid #93b4ff;outline-offset:1px;border-color:var(--brand)}
+.count{margin-left:6px;font-weight:600;color:var(--muted);font-size:.76rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair .field{margin-top:10px}
+.color-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 0}
+.color-field{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.color-field input{width:100%;height:44px;border:1px solid #a9b6cd;border-radius:10px;padding:2px;background:#fff;cursor:pointer}
+.color-field input:focus-visible{outline:3px solid #93b4ff;outline-offset:1px}
+.hint{color:var(--muted);font-size:.84rem;margin:8px 0 0}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-soft{appearance:none;border:1px solid #a9b6cd;background:#fff;color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.btn-soft:hover{border-color:var(--brand);background:var(--brand-soft)}
+.btn-soft:focus-visible,.btn-primary:focus-visible{outline:3px solid #93b4ff;outline-offset:2px}
+.btn-primary{appearance:none;border:1px solid var(--brand);background:var(--brand);color:#fff;font:inherit;font-size:.98rem;font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer;min-height:46px}
+.btn-primary:hover{background:var(--brand-dark)}
+.check-toggle{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700;margin-top:12px;padding:8px 10px;border:1px dashed #a9b6cd;border-radius:10px;background:#fbfcff;cursor:pointer}
+.check-toggle input{width:20px;height:20px;flex:none}
+.outputs{display:grid;gap:16px;min-width:0}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.preview-head h2{margin:0}
+.pill{display:inline-block;font-size:.78rem;font-weight:800;background:#e6ebf5;color:#3c4a63;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.canvas-wrap{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0b1b3a}
+#main-canvas{display:block;width:100%;height:auto}
+.row-2{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){ .row-2{grid-template-columns:1fr} }
+.small-wrap{display:inline-block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0b1b3a;line-height:0}
+#small-canvas{display:block;width:180px;height:101px}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chk{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcff}
+.chk-badge{display:inline-block;text-align:center;font-size:.76rem;font-weight:800;border-radius:999px;padding:2px 0}
+.chk strong{display:block;font-size:.9rem;line-height:1.4}
+.chk p{margin:2px 0 0;font-size:.8rem;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.chk-pass .chk-badge{background:var(--ok-bg);color:var(--ok)}
+.chk-warn .chk-badge{background:var(--warn-bg);color:var(--warn)}
+.chk-fail .chk-badge{background:var(--bad-bg);color:var(--bad)}
+.chk-info .chk-badge{background:#e6ebf5;color:#3c4a63}
+.chk-pass{border-left:4px solid #0d6b46}
+.chk-warn{border-left:4px solid var(--warn-line)}
+.chk-fail{border-left:4px solid #a1211a}
+.chk-info{border-left:4px solid #8d9bb3}
+.action-card{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.action-card .hint{flex-basis:100%;margin:0}
+.site-footer{margin-top:20px;color:var(--muted);font-size:.82rem}
+.note{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;margin:10px 0 0;font-size:.86rem;color:#122345}
+@media (max-width:520px){ .page{padding:14px 10px 36px} .card{padding:12px} }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="site-header">
+  <p class="eyebrow">크몽 #989948 · 숫자 비교형 유튜브 썸네일 (내부 제작·검수 도구)</p>
+  <h1>썸네일 시안 · 검수기</h1>
+  <p class="sub">메인 제목과 비교 숫자 A·B를 넣고 3색 팔레트를 고르면 <strong>1280×720 원본 미리보기</strong>와 <strong>180px 축소 판독 미리보기</strong>를 나란히 보여 주고, <strong>3색 이내 · WCAG 명도 대비 · 여백 72px · 위계 분리 · 글자 수 · 180px 판독</strong> 체크리스트를 자동 점검합니다. 이미지와 입력값은 외부로 전송되지 않습니다(전송 0건).</p>
+</header>
+
+<main class="layout">
+  <section class="card" aria-label="시안 입력">
+    <h2>시안 입력</h2>
+
+    <label class="field" for="in-title">메인 제목 <span class="count" id="cnt-title">0자</span>
+      <input id="in-title" type="text" value="전기요 vs 가습기" maxlength="60" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field" for="in-sub">부제 (선택) <span class="count" id="cnt-sub">0자</span>
+      <input id="in-sub" type="text" value="겨울 가전 전기요금 비교" maxlength="80" autocomplete="off" spellcheck="false">
+    </label>
+
+    <div class="pair">
+      <label class="field" for="in-a-label">비교 A 라벨 <span class="count" id="cnt-a-label">0자</span>
+        <input id="in-a-label" type="text" value="전기요" maxlength="30" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field" for="in-a-num">비교 A 숫자 <span class="count" id="cnt-a-num">0자</span>
+        <input id="in-a-num" type="text" value="1,500W" maxlength="30" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field" for="in-b-label">비교 B 라벨 <span class="count" id="cnt-b-label">0자</span>
+        <input id="in-b-label" type="text" value="가습기" maxlength="30" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field" for="in-b-num">비교 B 숫자 <span class="count" id="cnt-b-num">0자</span>
+        <input id="in-b-num" type="text" value="250W" maxlength="30" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+
+    <label class="field" for="in-preset">3색 팔레트 프리셋
+      <select id="in-preset">
+        <option value="navy" selected>네이비 + 옐로우 + 스카이</option>
+        <option value="black">블랙 + 레드 + 화이트</option>
+        <option value="green">딥그린 + 골드 + 크림</option>
+        <option value="white">화이트 + 네이비 + 오렌지</option>
+        <option value="purple">퍼플 + 민트 + 화이트</option>
+        <option value="custom">직접 선택 (사용자 지정)</option>
+      </select>
+    </label>
+
+    <div class="color-row">
+      <label class="color-field" for="in-bg"><input id="in-bg" type="color" value="#0b1b3a"><span>배경</span></label>
+      <label class="color-field" for="in-accent"><input id="in-accent" type="color" value="#ffd43b"><span>강조 (숫자 A)</span></label>
+      <label class="color-field" for="in-secondary"><input id="in-secondary" type="color" value="#7fd1ff"><span>보조 (숫자 B)</span></label>
+    </div>
+
+    <label class="field" for="in-textcolor">제목·라벨·부제 글자색
+      <select id="in-textcolor">
+        <option value="auto" selected>자동 (배경과 대비가 가장 큰 팔레트 색)</option>
+        <option value="accent">강조색 사용</option>
+        <option value="secondary">보조색 사용</option>
+      </select>
+    </label>
+
+    <label class="field" for="in-image">배경 이미지 업로드 (선택 · 브라우저 안에서만 읽음)
+      <input id="in-image" type="file" accept="image/*">
+    </label>
+    <p class="hint" id="image-info">업로드한 이미지는 1280×720에 꽉 차게(cover) 그린 뒤 배경색을 80% 덮어 글자 가독성을 확보합니다.</p>
+    <div class="btn-row">
+      <button type="button" class="btn-soft" id="btn-remove-image">이미지 제거</button>
+    </div>
+
+    <label class="check-toggle" for="chk-guides">
+      <input id="chk-guides" type="checkbox" checked> 72px 여백 가이드 표시 (미리보기 전용 · PNG에는 미포함)
+    </label>
+  </section>
+
+  <section class="outputs" aria-label="미리보기와 검수 결과">
+    <div class="card">
+      <div class="preview-head">
+        <h2>1280 × 720 원본 미리보기</h2>
+        <span class="pill">1280×720</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="main-canvas" width="1280" height="720" aria-label="1280×720 썸네일 원본 미리보기"></canvas>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="card">
+        <h3>180px 축소 판독 테스트</h3>
+        <div class="small-wrap">
+          <canvas id="small-canvas" width="180" height="101" aria-label="180px 폭 축소 미리보기"></canvas>
+        </div>
+        <p class="hint">실제 피드에서 보이는 폭 180px 기준(다운스케일). 제목·숫자가 한눈에 읽히는지 눈으로 확인하세요.</p>
+      </div>
+      <div class="card">
+        <h3>자동 체크리스트</h3>
+        <ul id="checklist" class="checklist" aria-live="polite"></ul>
+      </div>
+    </div>
+
+    <div class="card action-card">
+      <button type="button" class="btn-primary" id="download-png">PNG 다운로드 (1280×720)</button>
+      <button type="button" class="btn-soft" id="reset-btn">기본값으로 되돌리기</button>
+      <p class="hint">PNG는 현재 캔버스 그대로 저장되며 여백 가이드 선은 포함되지 않습니다. Canvas API로 이 브라우저에서만 생성하며 외부 서버로 보내는 데이터는 0건입니다.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>크몽 #989948 「숫자 비교형 썸네일 제작 · AI 이미지 보정」 내부 제작·검수용 도구 · 1/1 회의실 채택 디자인 체크리스트(3색 · 대비 · 여백 72px · 위계 분리 · 180px 판독) 기준 · 검수 결과는 참고용이며 최종 판단은 눈으로 한 180px 확인과 함께 합니다.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var W = 1280, H = 720, M = 72, CW = W - 2 * M, CH = H - 2 * M;
+  var COLGAP = 48, COLW = (CW - COLGAP) / 2;
+  var SMALL_W = 180, SMALL_H = 101;
+  var FONT_STACK = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","NanumGothic",sans-serif';
+  var GUIDE_COLOR = '#00e5ff';
+
+  var DEFAULTS = {
+    title: '전기요 vs 가습기',
+    sub: '겨울 가전 전기요금 비교',
+    aLabel: '전기요',
+    aNum: '1,500W',
+    bLabel: '가습기',
+    bNum: '250W',
+    bg: '#0b1b3a',
+    accent: '#ffd43b',
+    secondary: '#7fd1ff'
+  };
+
+  var PALETTES = [
+    { id: 'navy', bg: '#0b1b3a', accent: '#ffd43b', secondary: '#7fd1ff' },
+    { id: 'black', bg: '#0a0a0a', accent: '#ff3b30', secondary: '#ffffff' },
+    { id: 'green', bg: '#0d2f24', accent: '#ffd166', secondary: '#f4f1de' },
+    { id: 'white', bg: '#f7f7f5', accent: '#12284c', secondary: '#d9480f' },
+    { id: 'purple', bg: '#24124a', accent: '#5ef2c2', secondary: '#ffffff' }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  var els = {
+    title: $('in-title'), sub: $('in-sub'),
+    aLabel: $('in-a-label'), aNum: $('in-a-num'), bLabel: $('in-b-label'), bNum: $('in-b-num'),
+    preset: $('in-preset'), bg: $('in-bg'), accent: $('in-accent'), secondary: $('in-secondary'),
+    textColor: $('in-textcolor'), image: $('in-image'), imageInfo: $('image-info'),
+    guides: $('chk-guides'), checklist: $('checklist'),
+    main: $('main-canvas'), small: $('small-canvas')
+  };
+
+  var mainCtx = els.main.getContext('2d');
+  var smallCtx = els.small.getContext('2d');
+  var exportCanvas = document.createElement('canvas');
+  exportCanvas.width = W;
+  exportCanvas.height = H;
+  var exportCtx = exportCanvas.getContext('2d');
+
+  var uploadedImg = null;
+
+  /* ---------------- 색 계산 (WCAG 명도 대비) ---------------- */
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) { h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2); }
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) { return null; }
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+  function toHex2(n) {
+    var s = n.toString(16);
+    return s.length < 2 ? '0' + s : s;
+  }
+  function normHex(v, fallback) {
+    var rgb = hexToRgb(v);
+    if (!rgb) { return fallback; }
+    return '#' + toHex2(rgb[0]) + toHex2(rgb[1]) + toHex2(rgb[2]);
+  }
+  function lin(c) {
+    c = c / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  function luminance(hex) {
+    var rgb = hexToRgb(hex);
+    if (!rgb) { return 0; }
+    return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  }
+  function contrast(a, b) {
+    var la = luminance(a), lb = luminance(b);
+    var hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  /* ---------------- 글자 측정 유틸 ---------------- */
+  function setFont(ctx, weight, size) {
+    ctx.font = weight + ' ' + size + 'px ' + FONT_STACK;
+  }
+
+  function layoutLines(ctx, text, maxWidth, maxLines) {
+    var lines = [], cur = '';
+    var chars = String(text).replace(/\r/g, '').split('');
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+      if (cur.length > 0 && ctx.measureText(cur + ch).width > maxWidth) {
+        lines.push(cur);
+        cur = (ch === ' ') ? '' : ch;
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.length > 0) { lines.push(cur); }
+    if (lines.length === 0) { lines = ['']; }
+    return { lines: lines, complete: lines.length <= maxLines };
+  }
+
+  function fitSingle(ctx, text, weight, maxWidth, maxSize, minSize) {
+    for (var s = maxSize; s >= minSize; s -= 2) {
+      setFont(ctx, weight, s);
+      if (ctx.measureText(text).width <= maxWidth) { return s; }
+    }
+    setFont(ctx, weight, minSize);
+    return minSize;
+  }
+
+  function fitTitle(ctx, text, maxWidth, maxLines, maxSize, minSize, maxHeight) {
+    for (var s = maxSize; s >= minSize; s -= 2) {
+      setFont(ctx, 900, s);
+      var lay = layoutLines(ctx, text, maxWidth, maxLines);
+      if (lay.complete) {
+        var widest = 0, i;
+        for (i = 0; i < lay.lines.length; i++) {
+          var w = ctx.measureText(lay.lines[i]).width;
+          if (w > widest) { widest = w; }
+        }
+        var bh = Math.ceil(lay.lines.length * s * 1.12);
+        if (widest <= maxWidth && bh <= maxHeight) {
+          return { size: s, lines: lay.lines, lineH: Math.round(s * 1.12), blockH: bh, fit: true };
+        }
+      }
+    }
+    setFont(ctx, 900, minSize);
+    var lay2 = layoutLines(ctx, text, maxWidth, 99);
+    return {
+      size: minSize, lines: lay2.lines, lineH: Math.round(minSize * 1.12),
+      blockH: Math.ceil(lay2.lines.length * minSize * 1.12), fit: false
+    };
+  }
+
+  function pickTextColor(bg, accent, secondary, mode) {
+    if (mode === 'accent') { return accent; }
+    if (mode === 'secondary') { return secondary; }
+    return contrast(accent, bg) >= contrast(secondary, bg) ? accent : secondary;
+  }
+
+  /* ---------------- 레이아웃 모델 ---------------- */
+  function buildModel() {
+    var meas = mainCtx;
+    var bg = normHex(els.bg.value, DEFAULTS.bg);
+    var accent = normHex(els.accent.value, DEFAULTS.accent);
+    var secondary = normHex(els.secondary.value, DEFAULTS.secondary);
+    var textMode = els.textColor.value;
+    var textColor = pickTextColor(bg, accent, secondary, textMode);
+
+    var titleRaw = els.title.value.replace(/\s+/g, ' ').trim();
+    var subRaw = els.sub.value.replace(/\s+/g, ' ').trim();
+    var aLabel = els.aLabel.value.replace(/\s+/g, ' ').trim();
+    var bLabel = els.bLabel.value.replace(/\s+/g, ' ').trim();
+    var aNum = els.aNum.value.trim();
+    var bNum = els.bNum.value.trim();
+
+    var m = {
+      bg: bg, accent: accent, secondary: secondary, textColor: textColor, textMode: textMode,
+      titleRaw: titleRaw, subRaw: subRaw, aLabel: aLabel, bLabel: bLabel, aNum: aNum, bNum: bNum,
+      img: uploadedImg,
+      titleFit: null, titleSize: null, titleLineH: null, titleTop: M,
+      subSize: null, subBlockH: 0,
+      numSize: null, numLineH: 0,
+      labelSize: null, labelLineH: 0, labelGap: 0,
+      rowTop: 0, boxes: [], widths: []
+    };
+
+    /* 부제 크기 */
+    if (subRaw) {
+      m.subSize = fitSingle(meas, subRaw, 700, CW, 58, 24);
+      m.subBlockH = Math.ceil(m.subSize * 1.25);
+    }
+
+    /* 비교 숫자 크기 (A·B 같은 크기로 통일) */
+    var sa = aNum ? fitSingle(meas, aNum, 900, COLW, 168, 44) : null;
+    var sb = bNum ? fitSingle(meas, bNum, 900, COLW, 168, 44) : null;
+    if (sa !== null || sb !== null) {
+      m.numSize = Math.min(sa === null ? 168 : sa, sb === null ? 168 : sb);
+      m.numLineH = Math.ceil(m.numSize * 1.06);
+    }
+
+    /* 라벨 크기 (A·B 같은 크기로 통일) */
+    var la = aLabel ? fitSingle(meas, aLabel, 800, COLW, 60, 24) : null;
+    var lb = bLabel ? fitSingle(meas, bLabel, 800, COLW, 60, 24) : null;
+    if (la !== null || lb !== null) {
+      m.labelSize = Math.min(la === null ? 60 : la, lb === null ? 60 : lb);
+      m.labelLineH = Math.ceil(m.labelSize * 1.22);
+      m.labelGap = Math.round(m.labelSize * 0.12);
+    }
+
+    var compareH = 0;
+    if (m.labelSize !== null) { compareH += m.labelLineH; }
+    if (m.numSize !== null) { compareH += m.numLineH + (m.labelSize !== null ? m.labelGap : 0); }
+
+    var subAreaH = subRaw ? (m.subBlockH + 18) : 0;
+    var titleMaxH = CH - subAreaH - compareH - 26;
+
+    if (titleRaw) {
+      m.titleFit = fitTitle(meas, titleRaw, CW, 2, 112, 40, Math.max(titleMaxH, 40));
+      m.titleSize = m.titleFit.size;
+      m.titleLineH = m.titleFit.lineH;
+    }
+
+    var titleBlockH = m.titleFit ? m.titleFit.blockH : 0;
+    var bottomLimit = H - M - subAreaH;
+    var compareBaseTop = M + titleBlockH + (m.titleFit ? 26 : 0);
+    var avail = bottomLimit - compareBaseTop;
+    m.rowTop = compareBaseTop;
+    if (compareH > 0 && avail > compareH) {
+      m.rowTop = compareBaseTop + Math.round((avail - compareH) * 0.5);
+    }
+
+    /* 박스(경계) 계산 */
+    var i, c;
+    if (m.titleFit) {
+      setFont(meas, 900, m.titleFit.size);
+      var maxW = 0;
+      for (i = 0; i < m.titleFit.lines.length; i++) {
+        var tw = meas.measureText(m.titleFit.lines[i]).width;
+        if (tw > maxW) { maxW = tw; }
+      }
+      m.boxes.push({
+        name: '제목', x1: M, x2: M + maxW,
+        y1: m.titleTop, y2: m.titleTop + m.titleFit.lines.length * m.titleFit.lineH
+      });
+      m.widths.push({ name: '제목', w: maxW, limit: CW });
+    }
+
+    for (c = 0; c < 2; c++) {
+      var colX = (c === 0) ? M : M + COLW + COLGAP;
+      var label = (c === 0) ? aLabel : bLabel;
+      var num = (c === 0) ? aNum : bNum;
+      var side = (c === 0) ? 'A' : 'B';
+      if (label && m.labelSize) {
+        setFont(meas, 800, m.labelSize);
+        var lw = meas.measureText(label).width;
+        m.boxes.push({ name: '라벨 ' + side, x1: colX, x2: colX + lw, y1: m.rowTop, y2: m.rowTop + m.labelLineH });
+        m.widths.push({ name: '라벨 ' + side, w: lw, limit: COLW });
+      }
+      if (num && m.numSize) {
+        setFont(meas, 900, m.numSize);
+        var nw = meas.measureText(num).width;
+        var numTop = m.rowTop + (m.labelSize !== null ? m.labelLineH + m.labelGap : 0);
+        m.boxes.push({ name: '숫자 ' + side, x1: colX, x2: colX + nw, y1: numTop, y2: numTop + m.numLineH });
+        m.widths.push({ name: '숫자 ' + side, w: nw, limit: COLW });
+      }
+    }
+
+    if (subRaw && m.subSize) {
+      setFont(meas, 700, m.subSize);
+      var sw = meas.measureText(subRaw).width;
+      m.boxes.push({ name: '부제', x1: M, x2: M + sw, y1: H - M - m.subBlockH, y2: H - M });
+      m.widths.push({ name: '부제', w: sw, limit: CW });
+    }
+
+    return m;
+  }
+
+  /* ---------------- 그리기 ---------------- */
+  function drawCover(ctx, img) {
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    if (!iw || !ih) { return; }
+    var scale = Math.max(W / iw, H / ih);
+    var sw = W / scale, sh = H / scale;
+    var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+  }
+
+  function paint(ctx, m, showGuides) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = m.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (m.img) {
+      drawCover(ctx, m.img);
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = m.bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    var i, c;
+    if (m.titleFit) {
+      ctx.fillStyle = m.textColor;
+      setFont(ctx, 900, m.titleFit.size);
+      for (i = 0; i < m.titleFit.lines.length; i++) {
+        ctx.fillText(m.titleFit.lines[i], M, m.titleTop + m.titleFit.size * 0.9 + i * m.titleFit.lineH);
+      }
+    }
+
+    for (c = 0; c < 2; c++) {
+      var colX = (c === 0) ? M : M + COLW + COLGAP;
+      var label = (c === 0) ? m.aLabel : m.bLabel;
+      var num = (c === 0) ? m.aNum : m.bNum;
+      if (label && m.labelSize) {
+        ctx.fillStyle = m.textColor;
+        setFont(ctx, 800, m.labelSize);
+        ctx.fillText(label, colX, m.rowTop + m.labelSize * 0.92);
+      }
+      if (num && m.numSize) {
+        ctx.fillStyle = (c === 0) ? m.accent : m.secondary;
+        setFont(ctx, 900, m.numSize);
+        var numTop = m.rowTop + (m.labelSize !== null ? m.labelLineH + m.labelGap : 0);
+        ctx.fillText(num, colX, numTop + m.numSize * 0.86);
+      }
+    }
+
+    if (m.subRaw && m.subSize) {
+      ctx.fillStyle = m.textColor;
+      setFont(ctx, 700, m.subSize);
+      ctx.fillText(m.subRaw, M, H - M - m.subSize * 0.24);
+    }
+
+    if (showGuides) {
+      ctx.strokeStyle = GUIDE_COLOR;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([18, 12]);
+      ctx.strokeRect(M + 2, M + 2, CW - 4, CH - 4);
+      ctx.setLineDash([]);
+      ctx.fillStyle = GUIDE_COLOR;
+      setFont(ctx, 700, 22);
+      ctx.textAlign = 'left';
+      ctx.fillText('72px 여백 가이드 (미리보기 전용)', M, M - 14);
+    }
+
+    ctx.restore();
+  }
+
+  /* ---------------- 체크리스트 ---------------- */
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function cc(s) { return String(s).replace(/\s/g, '').length; }
+
+  function statusBadge(s) {
+    if (s === 'pass') { return '통과'; }
+    if (s === 'warn') { return '주의'; }
+    if (s === 'fail') { return '미달'; }
+    return '참고';
+  }
+
+  function renderChecklist(m) {
+    var items = [];
+
+    /* 1) 3색 이내 */
+    var colSet = {};
+    var cols = [m.bg, m.accent, m.secondary];
+    var i;
+    for (i = 0; i < cols.length; i++) { colSet[cols[i]] = true; }
+    var nColors = Object.keys(colSet).length;
+    var colorDetail = '사용 색상 ' + nColors + '개 / 3색 이내 — 배경 ' + m.bg + ' · 강조 ' + m.accent + ' · 보조 ' + m.secondary +
+      ' (제목·라벨·부제 글자색 ' + (m.textMode === 'auto' ? '자동 선택: ' : '지정: ') + m.textColor + ')';
+    if (nColors < 3) { colorDetail += '. 같은 색이 겹칩니다 — 강조·보조를 다르게 쓰면 위계가 더 선명해집니다.'; }
+    if (m.img) { colorDetail += ' · 배경 이미지의 색은 세지 않음'; }
+    items.push({ status: nColors <= 3 ? 'pass' : 'fail', title: '3색 이내 사용', detail: colorDetail });
+
+    /* 2) WCAG 명도 대비 */
+    var citems = [];
+    if (m.titleRaw || m.subRaw || m.aLabel || m.bLabel) { citems.push({ name: '제목·라벨·부제', fg: m.textColor }); }
+    if (m.aNum) { citems.push({ name: '숫자 A', fg: m.accent }); }
+    if (m.bNum) { citems.push({ name: '숫자 B', fg: m.secondary }); }
+    if (citems.length === 0) {
+      items.push({ status: 'info', title: 'WCAG 명도 대비', detail: '표시할 텍스트가 없습니다. 제목이나 비교 숫자를 입력하세요.' });
+    } else {
+      var minRatio = 999, parts = [];
+      for (i = 0; i < citems.length; i++) {
+        var ratio = contrast(citems[i].fg, m.bg);
+        if (ratio < minRatio) { minRatio = ratio; }
+        parts.push(citems[i].name + ' ' + citems[i].fg.toUpperCase() + ' vs 배경 ' + m.bg.toUpperCase() + ' = ' + ratio.toFixed(2) + ':1');
+      }
+      var cst = (minRatio >= 4.5) ? 'pass' : (minRatio >= 3 ? 'warn' : 'fail');
+      var cnote;
+      if (cst === 'pass') { cnote = '최저 ' + minRatio.toFixed(2) + ':1 — 대형 텍스트 AAA(4.5:1) 기준 충족.'; }
+      else if (cst === 'warn') { cnote = '최저 ' + minRatio.toFixed(2) + ':1 — 대형 텍스트 AA(3:1)는 통과, 4.5:1 이상 권장. 강조·보조색을 조정해 보세요.'; }
+      else { cnote = '최저 ' + minRatio.toFixed(2) + ':1 — 대형 텍스트 AA(3:1) 미달. 배경을 어둡게 하거나 강조·보조색을 밝게 바꾸세요.'; }
+      if (m.img) { cnote += ' ※ 배경 이미지 위에는 배경색 80% 오버레이를 덮은 근사값입니다.'; }
+      items.push({ status: cst, title: 'WCAG 명도 대비', detail: cnote + ' [' + parts.join(' · ') + ']' });
+    }
+
+    /* 3) 여백 72px */
+    if (m.boxes.length === 0) {
+      items.push({ status: 'warn', title: '여백 72px', detail: '표시할 텍스트가 없어 확인할 수 없습니다.' });
+    } else {
+      var out = [], wOver = [];
+      for (i = 0; i < m.boxes.length; i++) {
+        var b = m.boxes[i];
+        if (b.x1 < M - 0.5 || b.x2 > W - M + 0.5 || b.y1 < M - 0.5 || b.y2 > H - M + 0.5) { out.push(b.name); }
+      }
+      for (i = 0; i < m.widths.length; i++) {
+        if (m.widths[i].w > m.widths[i].limit + 0.5) { wOver.push(m.widths[i].name); }
+      }
+      var marginDetail, mst;
+      if (out.length === 0 && wOver.length === 0) {
+        mst = 'pass';
+        marginDetail = '모든 텍스트가 상하좌우 72px 안전 여백 안에 있고, 열 폭(숫자 ' + COLW + 'px)을 넘지 않습니다.';
+      } else {
+        mst = 'fail';
+        var bits = [];
+        if (out.length) { bits.push('72px 여백 초과: ' + out.join(', ')); }
+        if (wOver.length) { bits.push('열 폭 초과: ' + wOver.join(', ')); }
+        marginDetail = bits.join(' · ') + ' — 글자 수를 줄이거나 제목·숫자를 짧게 입력하세요.';
+      }
+      items.push({ status: mst, title: '여백 72px', detail: marginDetail });
+    }
+
+    /* 4) 위계 분리 */
+    var sizeParts = [], sizes = [];
+    if (m.titleSize !== null) { sizes.push(m.titleSize); sizeParts.push('제목 ' + m.titleSize + 'px'); }
+    if (m.numSize !== null) { sizes.push(m.numSize); sizeParts.push('숫자 ' + m.numSize + 'px'); }
+    if (m.labelSize !== null) { sizes.push(m.labelSize); sizeParts.push('라벨 ' + m.labelSize + 'px'); }
+    if (m.subSize !== null) { sizes.push(m.subSize); sizeParts.push('부제 ' + m.subSize + 'px'); }
+    if (sizes.length < 2) {
+      items.push({ status: 'info', title: '위계 분리', detail: '글자 종류가 2개 이상일 때 위계(크기 차이)를 점검할 수 있습니다.' });
+    } else {
+      var maxS = Math.max.apply(null, sizes), minS = Math.min.apply(null, sizes);
+      var hRatio = maxS / minS;
+      var hst = (hRatio >= 2.0) ? 'pass' : (hRatio >= 1.5 ? 'warn' : 'fail');
+      var hdetail = sizeParts.join(' · ') + ' → 최대/최소 ' + hRatio.toFixed(2) + '배 (기준 2.0배 이상). ' +
+        (hst === 'pass' ? '큰 글자와 보조 글자의 크기 차이가 분명합니다.' : '크기 차이를 더 벌리거나 라벨·부제를 짧게 줄여 보세요.');
+      items.push({ status: hst, title: '위계 분리', detail: hdetail });
+    }
+
+    /* 5) 글자 수 경고 */
+    var countBits = [], cst2 = 'pass';
+    var bump = function (st) {
+      if (st === 'fail') { cst2 = 'fail'; }
+      else if (st === 'warn' && cst2 === 'pass') { cst2 = 'warn'; }
+    };
+    if (m.titleRaw) {
+      var nt = cc(m.titleRaw);
+      countBits.push('제목 ' + nt + '/16자');
+      if (nt > 24) { bump('fail'); } else if (nt > 16) { bump('warn'); }
+    }
+    if (m.aNum) {
+      var na = cc(m.aNum);
+      countBits.push('숫자 A ' + na + '/8자');
+      if (na > 8) { bump('warn'); }
+    }
+    if (m.bNum) {
+      var nb = cc(m.bNum);
+      countBits.push('숫자 B ' + nb + '/8자');
+      if (nb > 8) { bump('warn'); }
+    }
+    if (m.aLabel) {
+      var nla = cc(m.aLabel);
+      countBits.push('라벨 A ' + nla + '/8자');
+      if (nla > 8) { bump('warn'); }
+    }
+    if (m.bLabel) {
+      var nlb = cc(m.bLabel);
+      countBits.push('라벨 B ' + nlb + '/8자');
+      if (nlb > 8) { bump('warn'); }
+    }
+    if (m.subRaw) {
+      var ns = cc(m.subRaw);
+      countBits.push('부제 ' + ns + '/24자');
+      if (ns > 36) { bump('fail'); } else if (ns > 24) { bump('warn'); }
+    }
+    if (countBits.length === 0) {
+      items.push({ status: 'info', title: '글자 수', detail: '입력된 텍스트가 없습니다.' });
+    } else {
+      var cDetail = countBits.join(' · ') + ' (공백 제외 · 권장 상한 기준). ' +
+        (cst2 === 'pass' ? '권장 글자 수 안에 있습니다.' : '180px에서 작아지니 글자 수를 줄이세요.');
+      items.push({ status: cst2, title: '글자 수', detail: cDetail });
+    }
+
+    /* 6) 180px 판독 */
+    var k = SMALL_W / W;
+    var bigParts = [], smallParts = [], bst2 = 'pass';
+    var bump2 = function (st) {
+      if (st === 'fail') { bst2 = 'fail'; }
+      else if (st === 'warn' && bst2 === 'pass') { bst2 = 'warn'; }
+    };
+    if (m.titleSize !== null) {
+      var v1 = m.titleSize * k;
+      bigParts.push('제목 ' + v1.toFixed(1) + 'px');
+      if (v1 < 10) { bump2('fail'); } else if (v1 < 13) { bump2('warn'); }
+    }
+    if (m.numSize !== null) {
+      var v2 = m.numSize * k;
+      bigParts.push('숫자 ' + v2.toFixed(1) + 'px');
+      if (v2 < 10) { bump2('fail'); } else if (v2 < 13) { bump2('warn'); }
+    }
+    if (m.labelSize !== null) {
+      var v3 = m.labelSize * k;
+      smallParts.push('라벨 ' + v3.toFixed(1) + 'px');
+      if (v3 < 6.5) { bump2('fail'); } else if (v3 < 8) { bump2('warn'); }
+    }
+    if (m.subSize !== null) {
+      var v4 = m.subSize * k;
+      smallParts.push('부제 ' + v4.toFixed(1) + 'px');
+      if (v4 < 6.5) { bump2('fail'); } else if (v4 < 8) { bump2('warn'); }
+    }
+    if (bigParts.length === 0 && smallParts.length === 0) {
+      items.push({ status: 'info', title: '180px 판독', detail: '표시할 텍스트가 없습니다.' });
+    } else {
+      var allParts = bigParts.concat(smallParts);
+      var bDetail = '180px 환산(1280px의 0.1406배): ' + allParts.join(' · ') +
+        ' — 기준: 제목·숫자 ≥13px(경고 10px), 라벨·부제 ≥8px(경고 6.5px). ' +
+        (bst2 === 'pass' ? '180px에서도 읽을 크기입니다.' : '180px 축소 미리보기를 눈으로 보고 글자 크기·글자 수를 조정하세요.');
+      items.push({ status: bst2, title: '180px 판독', detail: bDetail });
+    }
+
+    var html = '';
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      html += '<li class="chk chk-' + it.status + '"><span class="chk-badge">' + statusBadge(it.status) + '</span>' +
+        '<div><strong>' + esc(it.title) + '</strong><p>' + esc(it.detail) + '</p></div></li>';
+    }
+    els.checklist.innerHTML = html;
+  }
+
+  function updateCounts() {
+    $('cnt-title').textContent = cc(els.title.value) + '자';
+    $('cnt-sub').textContent = cc(els.sub.value) + '자';
+    $('cnt-a-label').textContent = cc(els.aLabel.value) + '자';
+    $('cnt-a-num').textContent = cc(els.aNum.value) + '자';
+    $('cnt-b-label').textContent = cc(els.bLabel.value) + '자';
+    $('cnt-b-num').textContent = cc(els.bNum.value) + '자';
+  }
+
+  /* ---------------- 전체 렌더 ---------------- */
+  function renderAll() {
+    var m = buildModel();
+    paint(mainCtx, m, els.guides.checked);
+    paint(exportCtx, m, false);
+
+    smallCtx.clearRect(0, 0, SMALL_W, SMALL_H);
+    smallCtx.imageSmoothingEnabled = true;
+    smallCtx.imageSmoothingQuality = 'high';
+    smallCtx.drawImage(exportCanvas, 0, 0, W, H, 0, 0, SMALL_W, SMALL_H);
+
+    renderChecklist(m);
+    updateCounts();
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  var textInputs = [els.title, els.sub, els.aLabel, els.aNum, els.bLabel, els.bNum];
+  for (var i = 0; i < textInputs.length; i++) {
+    textInputs[i].addEventListener('input', renderAll);
+  }
+
+  var colorInputs = [els.bg, els.accent, els.secondary];
+  for (var ci = 0; ci < colorInputs.length; ci++) {
+    (function (inp) {
+      inp.addEventListener('input', function () {
+        els.preset.value = 'custom';
+        renderAll();
+      });
+    })(colorInputs[ci]);
+  }
+
+  els.preset.addEventListener('change', function () {
+    var id = els.preset.value;
+    for (var pi = 0; pi < PALETTES.length; pi++) {
+      if (PALETTES[pi].id === id) {
+        els.bg.value = PALETTES[pi].bg;
+        els.accent.value = PALETTES[pi].accent;
+        els.secondary.value = PALETTES[pi].secondary;
+      }
+    }
+    renderAll();
+  });
+
+  els.textColor.addEventListener('change', renderAll);
+  els.guides.addEventListener('change', renderAll);
+
+  els.image.addEventListener('change', function () {
+    var file = els.image.files && els.image.files[0];
+    if (!file) { return; }
+    if (file.type && file.type.indexOf('image/') !== 0) {
+      els.imageInfo.textContent = '이미지 파일이 아닙니다: ' + file.name;
+      els.image.value = '';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        uploadedImg = img;
+        els.imageInfo.textContent = '업로드됨: ' + file.name + ' (' + img.naturalWidth + '×' + img.naturalHeight + ') — 배경색 80% 오버레이 적용 · 브라우저 밖으로 전송되지 않습니다.';
+        renderAll();
+      };
+      img.onerror = function () {
+        els.imageInfo.textContent = '이미지를 읽지 못했습니다: ' + file.name;
+      };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function () {
+      els.imageInfo.textContent = '파일을 읽지 못했습니다: ' + file.name;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('btn-remove-image').addEventListener('click', function () {
+    uploadedImg = null;
+    els.image.value = '';
+    els.imageInfo.textContent = '업로드한 이미지는 1280×720에 꽉 차게(cover) 그린 뒤 배경색을 80% 덮어 글자 가독성을 확보합니다.';
+    renderAll();
+  });
+
+  $('download-png').addEventListener('click', function () {
+    if (exportCanvas.toBlob) {
+      exportCanvas.toBlob(function (blob) {
+        if (!blob) { return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'thumbnail_1280x720.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      }, 'image/png');
+    } else {
+      var url2 = exportCanvas.toDataURL('image/png');
+      var a2 = document.createElement('a');
+      a2.href = url2;
+      a2.download = 'thumbnail_1280x720.png';
+      document.body.appendChild(a2);
+      a2.click();
+      a2.remove();
+    }
+  });
+
+  $('reset-btn').addEventListener('click', function () {
+    els.title.value = DEFAULTS.title;
+    els.sub.value = DEFAULTS.sub;
+    els.aLabel.value = DEFAULTS.aLabel;
+    els.aNum.value = DEFAULTS.aNum;
+    els.bLabel.value = DEFAULTS.bLabel;
+    els.bNum.value = DEFAULTS.bNum;
+    els.bg.value = DEFAULTS.bg;
+    els.accent.value = DEFAULTS.accent;
+    els.secondary.value = DEFAULTS.secondary;
+    els.preset.value = 'navy';
+    els.textColor.value = 'auto';
+    els.guides.checked = true;
+    uploadedImg = null;
+    els.image.value = '';
+    els.imageInfo.textContent = '업로드한 이미지는 1280×720에 꽉 차게(cover) 그린 뒤 배경색을 80% 덮어 글자 가독성을 확보합니다.';
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

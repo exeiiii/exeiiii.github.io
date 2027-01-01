@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무료 웹도구 | 생활금융·여행 계산기 &amp; 썸네일 검수기</title>
+<meta name="description" content="설치·로그인 없이 브라우저에서 바로 쓰는 무료 웹도구 모음. 2027 근로장려금 추정, 대출 상환 비교, 신칸센·JR패스 손익 비교 계산기와 1280×720 썸네일 시안·검수기.">
+<style>
+:root{
+  --bg:#f2f5fa; --card:#ffffff; --ink:#16213a; --muted:#55607a; --line:#d7deec;
+  --brand:#1a56db; --brand-dark:#1241a8; --brand-soft:#e8effc;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.62;word-break:keep-all}
+a{color:var(--brand-dark)}
+.page{max-width:960px;margin:0 auto;padding:28px 16px 48px}
+.site-header{padding:6px 2px 8px}
+.eyebrow{margin:0;color:var(--brand-dark);font-weight:800;font-size:.85rem;letter-spacing:.02em}
+h1{font-size:clamp(1.7rem,4.6vw,2.3rem);line-height:1.25;margin:6px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:22px 0 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:border-color .15s ease,transform .15s ease}
+.card:hover{border-color:var(--brand);transform:translateY(-2px)}
+.card:focus-visible{outline:3px solid #93b4ff;outline-offset:3px}
+.badge{align-self:flex-start;display:inline-block;font-size:.76rem;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--brand-soft);color:var(--brand-dark);margin-bottom:10px}
+h2{font-size:1.24rem;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:.94rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.tags li{font-size:.8rem;font-weight:700;background:#eef3fb;color:#33415c;border-radius:999px;padding:2px 9px}
+.go{margin-top:16px;font-weight:800;color:var(--brand-dark);font-size:.95rem}
+.site-footer{margin-top:28px;color:var(--muted);font-size:.84rem}
+.site-footer p{margin:0}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="site-header">
+  <p class="eyebrow">무료 웹도구 · 기준일 2027-01-01</p>
+  <h1>무료 웹도구 모음</h1>
+  <p class="sub">설치·로그인 없이 브라우저에서 바로 동작합니다. 모든 계산과 이미지 처리는 내 브라우저 안에서만 이루어지고, 입력값은 외부로 전송되지 않습니다.</p>
+</header>
+
+<main class="grid">
+  <a class="card" href="life-finance-calculators.html">
+    <span class="badge">계산기 3탭</span>
+    <h2>생활금융·여행 계산기</h2>
+    <p>2027년 근로장려금 간편 추정, 민생지킴크레딧 vs 불법사금융예방대출 월 상환액 비교, 신칸센 노조미·미즈호 지정석 인상·JR패스 손익 비교를 공식 발표 수치만으로 계산합니다.</p>
+    <ul class="tags">
+      <li>① 근로장려금</li>
+      <li>② 대출 상환 비교</li>
+      <li>③ 신칸센·JR패스</li>
+    </ul>
+    <span class="go">계산기 열기 →</span>
+  </a>
+
+  <a class="card" href="kmong-thumbnail-checker.html">
+    <span class="badge">제작·검수 도구</span>
+    <h2>크몽 #989948 썸네일 시안·검수기</h2>
+    <p>숫자 비교형 유튜브 썸네일(1280×720) 시안을 만들고 3색 이내·WCAG 명도 대비·72px 여백·위계 분리·글자 수·180px 판독 체크리스트를 자동 점검합니다. PNG 다운로드 지원.</p>
+    <ul class="tags">
+      <li>1280×720 미리보기</li>
+      <li>180px 판독</li>
+      <li>PNG 다운로드</li>
+    </ul>
+    <span class="go">검수기 열기 →</span>
+  </a>
+</main>
+
+<footer class="site-footer">
+  <p>기준일 2027-01-01 · 공식 발표 수치만 사용 · 외부 전송 0건(브라우저 내 처리) · 네이버 블로그 information_discount</p>
+</footer>
+
+</div>
+</body>
+</html>
